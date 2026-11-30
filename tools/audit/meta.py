@@ -34,7 +34,11 @@ DESC_MIN, DESC_MAX = 70, 165
 
 # Сторінки, від яких метаданих не вимагаємо: вони під noindex.
 NOINDEX_OK = {"404.html", "500.html", "503.html", "privacy.html", "offer.html",
-              "terms.html", "returns.html", "cookies.html"}
+              "terms.html", "returns.html", "cookies.html",
+              # Сторінка після оплати (27502e9, 23.11): noindex, nofollow, у
+              # карті сайту її немає. Без неї тут аудит падав, і з 24.11 через
+              # це стояла публікація статей з черги мережі.
+              "oplata-uspih.html"}
 
 # Російський опис у вбудованому сніпеті — той самий рядок, що потрапляє і в
 # .ru.html. Береться саме присвоєння в meta[name="description"], а не сусіднє
