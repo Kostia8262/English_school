@@ -1,6 +1,42 @@
 {
  "articles": [
   {
+   "slug": "rozmovna-praktyka-anhliyskoyi-dlya-ditey-onlayn",
+   "title": "Розмовна практика англійської для дитини онлайн",
+   "title_ru": "Разговорная практика английского для ребёнка онлайн",
+   "excerpt": "Скільки хвилин дитина говорить у класі, групі до 5 та індивідуально, які формати розмовної практики бувають і що робити вдома.",
+   "category": "Методи навчання",
+   "publishedAt": "2026-11-30",
+   "url": "https://fluent-fox.site/blog/rozmovna-praktyka-anhliyskoyi-dlya-ditey-onlayn"
+  },
+  {
+   "slug": "dysleksiia-i-anhliyska-dlya-dytyny",
+   "title": "Дислексія і англійська: як вчити дитину",
+   "title_ru": "Дислексия и английский: как учить ребёнка",
+   "excerpt": "Дитині з дислексією важко читати й писати англійською. Що послабити, що лишити, як працює фоніка і коли звертатися до фахівця.",
+   "category": "Методи навчання",
+   "publishedAt": "2026-11-30",
+   "url": "https://fluent-fox.site/blog/dysleksiia-i-anhliyska-dlya-dytyny"
+  },
+  {
+   "slug": "cambridge-starters-movers-flyers-pidhotovka",
+   "title": "Starters, Movers, Flyers: формат і підготовка",
+   "title_ru": "Starters, Movers, Flyers: формат и подготовка",
+   "excerpt": "Що на іспитах Starters, Movers і Flyers по частинах, як рахуються щити і як готувати дитину вдома до Listening, Reading & Writing і Speaking.",
+   "category": "НМТ та іспити",
+   "publishedAt": "2026-11-30",
+   "url": "https://fluent-fox.site/blog/cambridge-starters-movers-flyers-pidhotovka"
+  },
+  {
+   "slug": "anhliyska-dlya-dytyny-z-sduh",
+   "title": "Англійська для дитини з СДУГ: як побудувати заняття",
+   "title_ru": "Английский для ребёнка с СДВГ: как построить занятия",
+   "excerpt": "Короткі відрізки, рух, картинки і сталий порядок кроків: як зібрати урок англійської для дитини з СДУГ і як обрати репетитора.",
+   "category": "Методи навчання",
+   "publishedAt": "2026-11-30",
+   "url": "https://fluent-fox.site/blog/anhliyska-dlya-dytyny-z-sduh"
+  },
+  {
    "slug": "probnyi-urok-anhliyskoyi-shcho-tam-vidbuvaietsia",
    "title": "Пробний урок англійської для дитини: що там відбувається",
    "title_ru": "Пробное занятие английского для ребёнка: что там происходит",
