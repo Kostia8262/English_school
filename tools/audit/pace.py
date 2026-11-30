@@ -115,6 +115,36 @@ def added_articles(days, roots=()):
     return sorted(set(found))
 
 
+def uncommitted_articles():
+    """Статті, яких ще немає в жодному коміті, — нові файли в blog/.
+
+    30.11.2026 через це темп пропустив партію: конвеєр мережі складає статті й
+    ганяє аудит ДО коміту, а `added_articles` бачить лише історію. Чотири нові
+    статті вийшли разом із двома ранковими — шість за тиждень при межі в чотири,
+    і сторож мовчав.
+    """
+    out = _git(["status", "--porcelain", "--untracked-files=all", "--", "blog/"])
+    if out is None:
+        return []
+    found = []
+    for line in out.splitlines():
+        code, path = line[:2], line[3:].strip().strip('"')
+        if not (code == "??" or code[0] == "A"):
+            continue
+        if not path.endswith(".html") or path.endswith(".ru.html"):
+            continue
+        name = os.path.basename(path)
+        if name != "index.html":
+            found.append(name[:-5])
+    return found
+
+
+def still_live(slugs):
+    """Лише ті, що лежать на диску: знята стаття темп не навантажує."""
+    return sorted(s for s in slugs
+                  if os.path.exists(os.path.join(ROOT, "blog", s + ".html")))
+
+
 def main():
     # `.git` буває не каталогом, а файлом із посиланням — так виглядає
     # worktree, а правки тут роблять саме з тимчасового worktree. Тому
@@ -134,7 +164,9 @@ def main():
         print("git не відповів або історія неповна — перевірку темпу пропущено")
         return 0
 
-    month = added_articles(CONTEXT_DAYS, roots) or []
+    fresh = uncommitted_articles()
+    recent = still_live(set(recent) | set(fresh))
+    month = still_live(set(added_articles(CONTEXT_DAYS, roots) or []) | set(fresh))
 
     print("нових статей за %d днів: %d" % (WINDOW_DAYS, len(recent)))
     for slug in recent:
