@@ -38,6 +38,7 @@ import pages_dnipro         # noqa: E402,F401  — локальна сторін
 import pages_generic        # noqa: E402,F401  — курси, онлайн, репетитор, розмовна
 import pages_niche          # noqa: E402,F401  — англійська з нуля, діти за кордоном
 import footer_countries  # noqa: E402
+import page_articles      # noqa: E402  — «Корисні статті» під тему сторінки
 import pages_country        # noqa: E402,F401  — окремі країни: Польща
 import pages_country_de     # noqa: E402,F401  — Німеччина
 import pages_country_cz     # noqa: E402,F401  — Чехія
@@ -1057,7 +1058,8 @@ def render_page(p):
     # дзвонити чи писати. Якір #contacts, на нього веде пункт у шапці.
     return (head + HEADER.replace("%(path)s", "/" + p["slug"])
             + crumbs + hero + STATS + HOWITWORKS + STRIP
-            + main + render_faq(p) + CTA + CONTACTS + ARTICLES
+            + main + render_faq(p) + CTA + CONTACTS
+            + page_articles.articles_for(p["slug"], ARTICLES)
             # Блок «Читайте також» прибрано 24.09.2026 за рішенням власника.
             # Дані `related` і render_related лишились на місці — щоб
             # повернути блок, досить знову додати виклик сюди. Посилання на
