@@ -1,6 +1,24 @@
 {
  "articles": [
   {
+   "slug": "probnyi-urok-anhliyskoyi-shcho-tam-vidbuvaietsia",
+   "title": "Пробний урок англійської для дитини: що там відбувається",
+   "title_ru": "Пробное занятие английского для ребёнка: что там происходит",
+   "excerpt": "Пробний урок триває 25-30 хвилин, безкоштовний і без домашки. Пояснюємо, що там перевіряють і як зрозуміти, чи підійде школа дитині.",
+   "category": "Вибір школи",
+   "publishedAt": "2026-11-30",
+   "url": "https://fluent-fox.site/blog/probnyi-urok-anhliyskoyi-shcho-tam-vidbuvaietsia"
+  },
+  {
+   "slug": "dytyni-nudno-na-urotsi-anhliyskoyi",
+   "title": "Дитині нудно на уроках англійської: що робити",
+   "title_ru": "Ребёнку скучно на уроках английского: что делать",
+   "excerpt": "Нудьга на уроці частіше означає — дитині замало, а не нецікаво. Як перевірити причину і що запропонувати школі.",
+   "category": "Формат занять",
+   "publishedAt": "2026-11-30",
+   "url": "https://fluent-fox.site/blog/dytyni-nudno-na-urotsi-anhliyskoyi"
+  },
+  {
    "slug": "dytyna-povertaietsia-z-kordonu-shcho-z-rivnem-anhliyskoyi",
    "title": "Дитина повертається з-за кордону: що з англійською",
    "title_ru": "Ребёнок возвращается из-за границы: что с английским",
