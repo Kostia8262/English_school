@@ -19,10 +19,13 @@
    Зразок — плашка мережі «Мій комп'ютер» (sites/main/index.html, mcaConsent).
 
    GOOGLE CONSENT MODE v2 (з 21.11.2026, як у хаба мережі). Цей файл стоїть
-   у <head> ПЕРЕД снипетом gtag.js і синхронний, тож gtag('consent','default',
-   всі четверо denied) лягає в dataLayer раніше за gtag('config'). До згоди
-   GA шле лише запити без cookie (gcs=G100) і не ставить _ga; вибір 'all' —
-   gtag('consent','update', granted). Піксель Meta і GA — від одного вибору.
+   у <head> ПЕРЕД снипетом gtag.js і синхронний, тож gtag('consent','default')
+   лягає в dataLayer раніше за gtag('config').
+   З 23.12.2026 — як у мережі з 30.11 (4f7f8fc9): analytics_storage типово
+   granted, GA4 рахує одразу; «Тільки необхідні» (і збережений 'necessary')
+   ставить його в denied. Рекламні ad_* і піксель Meta — як і раніше, лише
+   після «Прийняти всі». Причина: з типовим denied GA бачив 1–5 сеансів на
+   день, і переходи з ChatGPT (39 за листопад) у грудні стали невидимі.
    Порядок тегів у шаблонах важливий: pixel.js нижче за gtag-снипет = GA
    встигне стартувати з типовою згодою «granted».
 
@@ -73,10 +76,11 @@
   var GRANTED = { ad_storage: 'granted', analytics_storage: 'granted', ad_user_data: 'granted', ad_personalization: 'granted' };
   var DENIED = { ad_storage: 'denied', analytics_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied' };
   window.gtag('consent', 'default', {
-    ad_storage: 'denied', analytics_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied',
+    ad_storage: 'denied', analytics_storage: 'granted', ad_user_data: 'denied', ad_personalization: 'denied',
     functionality_storage: 'granted', security_storage: 'granted', wait_for_update: 500
   });
   if (choice === 'all') window.gtag('consent', 'update', GRANTED);
+  if (choice === 'necessary') window.gtag('consent', 'update', DENIED);
 
   function loadPixel() {
     if (loaded) return;
@@ -200,14 +204,14 @@
      будь-яка CSP, і в зібраному Tailwind не треба шукати потрібних класів. */
   var TEXT = {
     uk: {
-      text: 'Ми використовуємо файли cookie: обов’язкові — для роботи сайту, а з вашої згоди — аналітичні (Google Analytics) і рекламні (піксель Meta). ',
+      text: 'Ми використовуємо файли cookie: обов’язкові — для роботи сайту, аналітичні (Google Analytics) — для знеособленої статистики, відмовитися можна кнопкою «Тільки необхідні», а з вашої згоди — рекламні (піксель Meta). ',
       more: 'Детальніше',
       accept: 'Прийняти всі',
       decline: 'Тільки необхідні',
       label: 'Згода на cookie'
     },
     ru: {
-      text: 'Мы используем файлы cookie: обязательные — для работы сайта, а с вашего согласия — аналитические (Google Analytics) и рекламные (пиксель Meta). ',
+      text: 'Мы используем файлы cookie: обязательные — для работы сайта, аналитические (Google Analytics) — для обезличенной статистики, отказаться можно кнопкой «Только необходимые», а с вашего согласия — рекламные (пиксель Meta). ',
       more: 'Подробнее',
       accept: 'Принять все',
       decline: 'Только необходимые',
