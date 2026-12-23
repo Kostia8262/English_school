@@ -968,7 +968,7 @@ CTA = """
     </div>
     <ul class="flex flex-wrap justify-center gap-x-7 gap-y-2 mt-8 text-sm font-semibold text-white/90">
       <li class="inline-flex items-center gap-2"><span class="text-white font-black" aria-hidden="true">&#10003;</span><span data-ru="Без оплаты и карты">Без оплати й картки</span></li>
-      <li class="inline-flex items-center gap-2"><span class="text-white font-black" aria-hidden="true">&#10003;</span><span data-ru="Полный урок 1,5 часа">Повний урок 1,5 години</span></li>
+      <li class="inline-flex items-center gap-2"><span class="text-white font-black" aria-hidden="true">&#10003;</span><span data-ru="Полный урок 60 минут">Повний урок 60 хвилин</span></li>
       <li class="inline-flex items-center gap-2"><span class="text-white font-black" aria-hidden="true">&#10003;</span><span data-ru="Уровень определяет преподаватель">Рівень визначає вчитель</span></li>
     </ul>
   </div>
