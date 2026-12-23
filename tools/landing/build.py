@@ -44,6 +44,7 @@ import pages_country_de     # noqa: E402,F401  — Німеччина
 import pages_country_cz     # noqa: E402,F401  — Чехія
 import pages_country_it     # noqa: E402,F401  — Італія
 import pages_country_es     # noqa: E402,F401  — Іспанія
+import pages_test           # noqa: E402,F401  — /test, тест рівня
 import home_blocks          # noqa: E402  — контакти, статті й модалка з головної
 
 BASE = "https://fluent-fox.site"
@@ -271,6 +272,12 @@ def render_block(b):
                attr_ru("Оплатити через MonoPay", "Оплатить через MonoPay"),
                attr_ru("Оплатити через WayForPay", "Оплатить через WayForPay"),
                attr_ru(note_uk, note_ru)))
+
+    if kind == "raw":
+        # Готова розмітка інструмента (тест рівня на /test). Складає її модуль
+        # сторінки тими самими правилами: українська текстом, російська в
+        # data-ru, тож ru_pages перекладає її разом із рештою.
+        return b[1]
 
     raise ValueError("невідомий блок: " + kind)
 
@@ -1045,11 +1052,26 @@ def render_page(p):
                 '%s'
                 '  </div>\n</section>\n' % hero_text)
 
-    body = "\n".join(render_block(b) for b in p["blocks"])
-    main = ('\n<main>\n' + render_agegroups(p) + '<section class="pt-8 pb-8 md:py-20">\n'
-            '  <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">\n'
-            '%s\n'
-            '  </div>\n</section>\n' % body)
+    def column(blocks, cls="pt-8 pb-8 md:py-20"):
+        return ('<section class="%s">\n'
+                '  <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">\n'
+                '%s\n'
+                '  </div>\n</section>\n'
+                % (cls, "\n".join(render_block(b) for b in blocks)))
+
+    # Сторінка-інструмент (layout "tool", зараз це /test): перший блок —
+    # сам інструмент, одразу під геро; під ним — контакти з формою заявки,
+    # щоб форма стояла прямо під результатом; пояснення — нижче. Трійку
+    # блоків головної після геро й банер CTA тут не ставимо: вони відсунули
+    # б тест за другий екран, а банер веде на форму, яка й так поруч.
+    tool = p.get("layout") == "tool"
+    if tool:
+        main = ('\n<main>\n' + column(p["blocks"][:1], "pt-2 pb-8 md:pb-14")
+                + CONTACTS + column(p["blocks"][1:]))
+    else:
+        main = '\n<main>\n' + render_agegroups(p) + column(p["blocks"])
+    scripts = "".join('<script src="%s?v=%s" defer></script>\n' % (src, ASSET_VERSION)
+                      for src in p.get("scripts", []))
 
     # FOOTER не проходить через %-форматування, тому версію для /js/lang.js
     # підставляємо тут. Без неї скрипт кешується на рік як immutable, і
@@ -1057,8 +1079,8 @@ def render_page(p):
     # Контакти стоять після банера: людина вже прочитала сторінку й вирішує —
     # дзвонити чи писати. Якір #contacts, на нього веде пункт у шапці.
     return (head + HEADER.replace("%(path)s", "/" + p["slug"])
-            + crumbs + hero + STATS + HOWITWORKS + STRIP
-            + main + render_faq(p) + CTA + CONTACTS
+            + crumbs + hero + ("" if tool else STATS + HOWITWORKS + STRIP)
+            + main + render_faq(p) + ("" if tool else CTA + CONTACTS)
             + page_articles.articles_for(p["slug"], ARTICLES)
             # Блок «Читайте також» прибрано 24.09.2026 за рішенням власника.
             # Дані `related` і render_related лишились на місці — щоб
@@ -1069,7 +1091,7 @@ def render_page(p):
             + footer_for(p["slug"]).replace("%(assetv)s", ASSET_VERSION)
                     .replace(FOOTER_COUNTRIES_MARK,
                              footer_countries.html_data_ru())
-                    .replace("</body>", MODAL + "</body>"))
+                    .replace("</body>", MODAL + scripts + "</body>"))
 
 
 def main():
