@@ -1,6 +1,24 @@
 {
  "articles": [
   {
+   "slug": "rozmovna-praktyka-anhliyskoyi-dlya-ditey-onlayn",
+   "title": "Розмовна практика англійської для дитини онлайн",
+   "title_ru": "Разговорная практика английского для ребёнка онлайн",
+   "excerpt": "Скільки хвилин дитина говорить у класі, групі до 5 та індивідуально, які формати розмовної практики бувають і що робити вдома.",
+   "category": "Методи навчання",
+   "publishedAt": "2026-12-23",
+   "url": "https://fluent-fox.site/blog/rozmovna-praktyka-anhliyskoyi-dlya-ditey-onlayn"
+  },
+  {
+   "slug": "anhliyska-dlya-pidlitka-13-18-rokiv-shcho-zminyuietsya",
+   "title": "Англійська для підлітка 13–18 років: що змінюється",
+   "title_ru": "Английский для подростка 13–18 лет: что меняется",
+   "excerpt": "У 13–18 років англійська стає інструментом, а не шкільним предметом: що міняти у форматі занять і коли обирати групу чи індивідуальні уроки.",
+   "category": "Вік і розвиток",
+   "publishedAt": "2026-12-23",
+   "url": "https://fluent-fox.site/blog/anhliyska-dlya-pidlitka-13-18-rokiv-shcho-zminyuietsya"
+  },
+  {
    "slug": "dysleksiia-i-anhliyska-dlya-dytyny",
    "title": "Дислексія і англійська: як вчити дитину",
    "title_ru": "Дислексия и английский: как учить ребёнка",
