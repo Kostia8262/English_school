@@ -31,7 +31,7 @@ const PAGES = {
   'index':                           ['cap',        'Онлайн по всій Україні',      'Онлайн по всей Украине'],
   'tsiny':                           ['money',      'Ціни та знижки',              'Цены и скидки'],
   'probnyi-urok':                    ['gift',       'Перший урок — безкоштовно',   'Первый урок — бесплатно'],
-  'kursy-anhliyskoyi-dlya-ditey':    ['books',      '6–18 років · групи до 5',     '6–18 лет · группы до 5'],
+  'kursy-anhliyskoyi-dlya-ditey':    ['books',      '6–18 років',     '6–18 лет'],
   'anhliyska-6-8-rokiv':             ['chick',      'A0 → A1 · ігрова форма',      'A0 → A1 · игровая форма'],
   'anhliyska-9-12-rokiv':            ['rocket',     'A1 → B1 · розмовні клуби',    'A1 → B1 · разговорные клубы'],
   'anhliyska-13-18-rokiv':           ['target',     'B1 → B2 · НМТ і Cambridge',   'B1 → B2 · НМТ и Cambridge'],
