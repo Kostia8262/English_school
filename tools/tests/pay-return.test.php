@@ -30,23 +30,26 @@ foreach (['success' => 'paid', 'processing' => 'wait', 'hold' => 'wait', 'create
     check("mono $st → $want", $ask($mono, 200, ['invoiceId' => 'inv1', 'status' => $st]) === $want);
 }
 check('mono: запит GET зі своїм токеном', $sent[0] === 'GET' && str_ends_with($sent[1], 'invoiceId=inv1') && $sent[3] === ['X-Token: t']);
-check('mono: чужий рахунок у відповіді → none', $ask($mono, 200, ['invoiceId' => 'x', 'status' => 'success']) === 'none');
-check('mono: без номера рахунку → none', $ask(['provider' => 'mono', 'invoice' => ''], 200, ['status' => 'success']) === 'none');
+check('mono: чужий рахунок у відповіді → error', $ask($mono, 200, ['invoiceId' => 'x', 'status' => 'success']) === 'error-200');
+check('mono: без номера рахунку → error', $ask(['provider' => 'mono', 'invoice' => ''], 200, ['status' => 'success']) === 'error-config');
 
 foreach (['Approved' => 'paid', 'InProcessing' => 'wait', 'Pending' => 'wait', 'WaitingAuthComplete' => 'wait',
-          'Declined' => 'none', 'Expired' => 'none', 'Refunded' => 'none', 'Voided' => 'none', '' => 'none'] as $st => $want) {
+          'Declined' => 'none', 'Expired' => 'none', 'Refunded' => 'none', 'Voided' => 'none', 'Created' => 'none'] as $st => $want) {
     check("wfp '$st' → $want", $ask($wfp, 200, ['orderReference' => $ref, 'transactionStatus' => $st]) === $want);
 }
 $q = json_decode($sent[2], true);
 check('wfp: підпис запиту — merchant;order', $q['transactionType'] === 'CHECK_STATUS'
     && $q['merchantSignature'] === hash_hmac('md5', "m;$ref", 's'));
-check('wfp: чужий заказ → none', $ask($wfp, 200, ['orderReference' => 'x', 'transactionStatus' => 'Approved']) === 'none');
-check('шлюз мовчить → none', $ask($wfp, 0, '', 'timeout') === 'none' && $ask($mono, 500, 'oops') === 'none');
-check('немає ключів → none', order_status([], $ref, $wfp, fn () => [200, '{}', '']) === 'none');
+check('wfp: чужий рахунок → error', $ask($wfp, 200, ['orderReference' => 'x', 'transactionStatus' => 'Approved']) === 'error-200');
+check('wfp: відмова з кодом → error-код', $ask($wfp, 200, ['reason' => 'Invalid signature', 'reasonCode' => 1113]) === 'error-1113');
+check('шлюз мовчить → error', $ask($wfp, 0, '', 'timeout') === 'error-0' && $ask($mono, 500, 'oops') === 'error-500');
+check('немає ключів → error', order_status([], $ref, $wfp, fn () => [200, '{}', '']) === 'error-config');
 
 check('успіх лише на paid', return_page('paid', false) === '/oplata-uspih.html'
     && return_page('wait', false) === '/oplata-ne-pidtverdzheno.html'
-    && return_page('none', true) === '/oplata-ne-pidtverdzheno.html?lang=ru');
+    && return_page('none', true) === '/oplata-ne-pidtverdzheno.html?lang=ru'
+    && return_page('error-1113', true) === '/oplata-ne-pidtverdzheno.html?lang=ru&check=1113'
+    && return_page('error-0', false) === '/oplata-ne-pidtverdzheno.html?check=0');
 check('номер рахунку перевіряється', order_load('../../etc/passwd') === null && order_load('') === null);
 check('обидві сторінки існують', is_file(__DIR__ . '/../../oplata-uspih.html') && is_file(__DIR__ . '/../../oplata-ne-pidtverdzheno.html'));
 

@@ -35,6 +35,7 @@ if ($row !== null) {
             }
         }
     } else {
+        $status = 'error-config';
         log_problem('повернення з оплати: немає pay-config.php');
     }
 }

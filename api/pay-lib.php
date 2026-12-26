@@ -114,8 +114,10 @@ function order_load(string $ref): ?array
 /**
  * Що сталося з оплатою — словом самого шлюзу, а не тим, що прийшло разом із
  * людиною. «paid» — лише коли шлюз каже, що гроші прийнято; «wait» — оплата
- * ще йде; «none» — усе інше: скасували, банк відмовив, термін вийшов,
- * шлюз не відповів. $http підміняє запит у тесті.
+ * ще йде; «none» — шлюз відповів, що оплати немає: скасували, банк відмовив,
+ * термін вийшов. «error-код» — спитати не вдалося, про гроші нічого не знаємо:
+ * людина бачить ту саму сторінку, а код лишається в адресі й у журналі.
+ * $http підміняє запит у тесті.
  */
 function order_status(array $cfg, string $ref, array $row, callable $http): string
 {
@@ -123,7 +125,7 @@ function order_status(array $cfg, string $ref, array $row, callable $http): stri
         $token = (string) ($cfg['mono_token'] ?? '');
         $id    = (string) ($row['invoice'] ?? '');
         if ($token === '' || $id === '') {
-            return 'none';
+            return 'error-config';
         }
         [$code, $body, $err] = $http('GET',
             'https://api.monobank.ua/api/merchant/invoice/status?invoiceId=' . rawurlencode($id),
@@ -131,7 +133,7 @@ function order_status(array $cfg, string $ref, array $row, callable $http): stri
         $json = json_decode($body, true);
         if ($err !== '' || $code !== 200 || !is_array($json) || ($json['invoiceId'] ?? '') !== $id) {
             log_problem(sprintf('статус MonoPay %s: %d %s', $ref, $code, $err));
-            return 'none';
+            return 'error-' . $code;
         }
         return ['success' => 'paid', 'hold' => 'wait', 'processing' => 'wait'][$json['status'] ?? ''] ?? 'none';
     }
@@ -140,7 +142,7 @@ function order_status(array $cfg, string $ref, array $row, callable $http): stri
         $merchant = (string) ($cfg['wfp_merchant'] ?? '');
         $secret   = (string) ($cfg['wfp_secret'] ?? '');
         if ($merchant === '' || $secret === '') {
-            return 'none';
+            return 'error-config';
         }
         [$code, $body, $err] = $http('POST', 'https://api.wayforpay.com/api', (string) json_encode([
             'transactionType'   => 'CHECK_STATUS',
@@ -150,10 +152,11 @@ function order_status(array $cfg, string $ref, array $row, callable $http): stri
             'apiVersion'        => 1,
         ]), ['Content-Type: application/json']);
         $json = json_decode($body, true);
-        if ($err !== '' || $code !== 200 || !is_array($json) || ($json['orderReference'] ?? '') !== $ref) {
-            log_problem(sprintf('статус WayForPay %s: %d %s %s', $ref, $code, $err,
-                                is_array($json) ? (string) ($json['reason'] ?? '') : ''));
-            return 'none';
+        if ($err !== '' || $code !== 200 || !is_array($json)
+            || ($json['orderReference'] ?? '') !== $ref || ($json['transactionStatus'] ?? '') === '') {
+            $reason = is_array($json) ? (string) ($json['reasonCode'] ?? '') : '';
+            log_problem(sprintf('статус WayForPay %s: %d %s %s', $ref, $code, $err, $reason));
+            return 'error-' . (preg_match('/^\d{1,6}$/', $reason) ? $reason : $code);
         }
         return [
             'Approved'            => 'paid',
@@ -163,12 +166,16 @@ function order_status(array $cfg, string $ref, array $row, callable $http): stri
         ][$json['transactionStatus'] ?? ''] ?? 'none';
     }
 
-    return 'none';
+    return 'error-config';
 }
 
 /** Куди вести людину. Сторінка «оплату отримано» — тільки на 'paid'. */
 function return_page(string $status, bool $is_ru): string
 {
+    $query = array_filter([
+        'lang'  => $is_ru ? 'ru' : '',
+        'check' => str_starts_with($status, 'error-') ? substr($status, 6) : '',
+    ], fn (string $v): bool => $v !== '');
     return ($status === 'paid' ? '/oplata-uspih.html' : '/oplata-ne-pidtverdzheno.html')
-         . ($is_ru ? '?lang=ru' : '');
+         . ($query === [] ? '' : '?' . http_build_query($query));
 }
