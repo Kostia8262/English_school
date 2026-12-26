@@ -27,28 +27,15 @@
 
 declare(strict_types=1);
 
+require_once __DIR__ . '/pay-lib.php';
+
 header('Cache-Control: no-store');
 header('Content-Type: application/json; charset=utf-8');
 
-const LOG_NAME    = 'pay-errors.log';
 const RATE_MAX    = 15;           // рахунків з однієї адреси
 const RATE_WINDOW = 15 * 60;      // за 15 хвилин
-const TIMEOUT     = 10;           // секунд на шлюз
 const AMOUNT_MIN  = 1.0;
 const AMOUNT_MAX  = 100000.0;     // та сама межа, що в мережі
-const SITE_URL    = 'https://fluent-fox.site';
-
-/** Каталог поруч із pay-config.php: на рівень вище за public_html. */
-function private_dir(): string
-{
-    return dirname(__DIR__, 2);
-}
-
-function log_problem(string $line): void
-{
-    @file_put_contents(private_dir() . '/' . LOG_NAME,
-                       date('c') . ' ' . $line . "\n", FILE_APPEND | LOCK_EX);
-}
 
 function respond(int $code, array $payload): void
 {
@@ -126,39 +113,6 @@ function purpose(string $typed, bool $is_ru): string
     return $rest === '' ? $base : $base . ', ' . $rest;
 }
 
-/** POST з тілом і заголовками. Редиректи не слідуємо: шлюзи їх не шлють. */
-function post_json(string $url, string $body, array $headers): array
-{
-    $ch = curl_init($url);
-    curl_setopt_array($ch, [
-        CURLOPT_POST           => true,
-        CURLOPT_POSTFIELDS     => $body,
-        CURLOPT_HTTPHEADER     => $headers,
-        CURLOPT_RETURNTRANSFER => true,
-        CURLOPT_TIMEOUT        => TIMEOUT,
-        CURLOPT_CONNECTTIMEOUT => 5,
-    ]);
-    $out  = curl_exec($ch);
-    $code = (int) curl_getinfo($ch, CURLINFO_HTTP_CODE);
-    $err  = curl_error($ch);
-    curl_close($ch);
-    if ($out === false) {
-        return [0, '', $err !== '' ? $err : 'network error'];
-    }
-    return [$code, (string) $out, ''];
-}
-
-/**
- * Підпис WayForPay: HMAC-MD5 на merchantSecretKey по полях, з'єднаних «;».
- * Порядок полів і їхній склад — з документації шлюзу; він же відтворений у
- * `sign()` в my_computer_new/sites/<сайт>/server/wayforpay.js, і зійтися вони
- * зобов'язані символ у символ: акаунт мерчанта той самий.
- */
-function wfp_sign(string $secret, array $fields): string
-{
-    return hash_hmac('md5', implode(';', $fields), $secret);
-}
-
 /**
  * Рахунок WayForPay. `merchantDomainName` — домен, з якого йде оплата; він
  * має бути заведений у кабінеті мерчанта, інакше шлюз відкине підпис як
@@ -186,7 +140,7 @@ function wfp_invoice(array $cfg, float $amount, string $description, string $ord
         ]),
         'apiVersion'         => '1',
         'language'           => 'UA',
-        'returnUrl'          => SITE_URL . '/oplata-uspih.html',
+        'returnUrl'          => return_url($order_ref),
         // serviceUrl немає навмисно. Вебхук потрібен тому, хто записує платіж
         // у себе — у мережі це робить база на сервері. Тут писати нікуди:
         // сайт статичний. А вебхук, який відповідає не так, як чекає шлюз,
@@ -224,7 +178,7 @@ function wfp_invoice(array $cfg, float $amount, string $description, string $ord
  * тому й тримати цей токен треба так само суворо, як ключ WayForPay.
  * Сума в копійках, ccy 980 — гривня.
  */
-function mono_invoice(array $cfg, float $amount, string $description): array
+function mono_invoice(array $cfg, float $amount, string $description, string $order_ref): array
 {
     $token = (string) ($cfg['mono_token'] ?? '');
     if ($token === '') {
@@ -235,7 +189,8 @@ function mono_invoice(array $cfg, float $amount, string $description): array
         'amount'           => (int) round($amount * 100),
         'ccy'              => 980,
         'merchantPaymInfo' => ['destination' => $description, 'comment' => $description],
-        'redirectUrl'      => SITE_URL . '/oplata-uspih.html',
+        // Сюди mono повертає і після вдалої оплати, і після невдалої.
+        'redirectUrl'      => return_url($order_ref),
         // webHookUrl — з тієї ж причини, що й serviceUrl вище.
         'validity'         => 3600,
     ];
@@ -250,7 +205,7 @@ function mono_invoice(array $cfg, float $amount, string $description): array
     }
     $json = json_decode($body, true);
     if (is_array($json) && !empty($json['pageUrl'])) {
-        return [(string) $json['pageUrl'], ''];
+        return [(string) $json['pageUrl'], '', (string) ($json['invoiceId'] ?? '')];
     }
     $reason = is_array($json) ? (string) ($json['errText'] ?? 'без причини') : 'відповідь не розібралась';
     return [null, sprintf('MonoPay %d: %s', $code, $reason)];
@@ -303,12 +258,17 @@ if (!is_array($cfg)) {
 // ділитиме акаунт із сусіднім сайтом, префікс `ff-` не дасть їм зіткнутися.
 $order_ref = 'ff-' . date('Ymd-His') . '-' . bin2hex(random_bytes(3));
 
-[$url, $error] = $provider === 'wfp'
+$result = $provider === 'wfp'
     ? wfp_invoice($cfg, $amount, $description, $order_ref)
-    : mono_invoice($cfg, $amount, $description);
+    : mono_invoice($cfg, $amount, $description, $order_ref);
+[$url, $error] = $result;
 
 if ($url === null) {
     fail(502, 'Не вдалося створити рахунок. Спробуйте ще раз або напишіть нам.', $error);
 }
+
+// Записка для pay-return.php: у кого і про який рахунок питати, коли людина
+// повернеться. Не записалась — повернення чесно скаже «не підтверджено».
+order_save($order_ref, $provider, (string) ($result[2] ?? ''), $is_ru);
 
 respond(200, ['pageUrl' => $url, 'orderReference' => $order_ref]);

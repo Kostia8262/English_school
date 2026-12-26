@@ -8,6 +8,8 @@
 |---|---|---|
 | `lead.php` | приймає заявку з форми й розкладає її в CRM «Мій комп'ютер» і в Google-таблицю | `lead-config.php` |
 | `pay.php` | створює рахунок у WayForPay або MonoPay і повертає адресу сторінки оплати | `pay-config.php` |
+| `pay-return.php` | зустрічає людину після шлюзу й показує, чи дійшла оплата | `pay-config.php` |
+| `pay-lib.php` | спільні функції двох попередніх | — |
 
 Обидва конфіги лежать **на рівень вище за `public_html`**:
 
@@ -99,16 +101,20 @@ cp1251, PHP не розбере JSON і відповість `400 Невідом
 
 ### Крок 5. Показати кнопку людям
 
-Після того, як обидва шлюзи відповіли `pageUrl`, сторінку треба ще вивести з
-тіні — вона навмисно нікуди не прилінкована. Додати `/oplata`:
+Зроблено 26.12.2026: `/oplata` стоїть у підвалі головної, посадкових і блогу
+(`tools/home/template.html`, `tools/landing/build.py`, `FOOTER_LINKS` у
+`tools/blog/build.py`, `blog/index.html`). У `sitemap.xml` і `llms.txt` її немає.
 
-* у підвал посадкових — `tools/landing/build.py`, список «Розділи»;
-* у підвал головної — `tools/home/template.html`, той самий список;
-* у підвал блогу — `FOOTER_LINKS` у `tools/blog/build.py` і `blog/index.html`;
-* у `sitemap.xml` і `llms.txt`.
+---
 
-Слуг `oplata` у всіх чотирьох правилах `.htaccess` уже є, тож адреса працює
-й зараз.
+## Куди людина потрапляє після шлюзу
+
+Обидва шлюзи повертають її на `pay-return.php?order=ff-…`: і після оплати, і
+після скасування. Скрипт питає про цей рахунок сам шлюз (MonoPay
+`invoice/status`, WayForPay `CHECK_STATUS`) і лише на підтверджену оплату веде на
+`/oplata-uspih.html`; усе інше — на `/oplata-ne-pidtverdzheno.html`. Записки
+«рахунок — шлюз — мова» лежать у `pay-orders/` поруч із `pay-config.php`, 14 днів,
+без сум та імен. Перевірка без банку: `php tools/tests/pay-return.test.php`.
 
 ---
 

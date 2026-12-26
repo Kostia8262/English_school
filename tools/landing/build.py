@@ -757,6 +757,7 @@ FOOTER = """
           <li><a href="/cambridge" class="hover:text-fox-400 transition-colors duration-200" data-ru="Экзамены Cambridge">Іспити Cambridge</a></li>
           <li><a href="/dnipro" class="hover:text-fox-400 transition-colors duration-200" data-ru="Английский в Днепре">Англійська у Дніпрі</a></li>
           <li><a href="/pro-shkolu" class="hover:text-fox-400 transition-colors duration-200" data-ru="О школе">Про школу</a></li>
+          <li><a href="/oplata" class="hover:text-fox-400 transition-colors duration-200" data-ru="Оплата обучения">Оплата навчання</a></li>
         </ul>
       </div>
 <!--OUR_SCHOOLS-->      <div>
