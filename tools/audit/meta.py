@@ -38,7 +38,7 @@ NOINDEX_OK = {"404.html", "500.html", "503.html", "privacy.html", "offer.html",
               # Сторінка після оплати (27502e9, 23.11): noindex, nofollow, у
               # карті сайту її немає. Без неї тут аудит падав, і з 24.11 через
               # це стояла публікація статей з черги мережі.
-              "oplata-uspih.html"}
+              "oplata-uspih.html", "oplata-ne-pidtverdzheno.html"}
 
 # Російський опис у вбудованому сніпеті — той самий рядок, що потрапляє і в
 # .ru.html. Береться саме присвоєння в meta[name="description"], а не сусіднє
