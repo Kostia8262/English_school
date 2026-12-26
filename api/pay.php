@@ -106,6 +106,26 @@ function clean(string $s, int $max): string
     return function_exists('mb_substr') ? mb_substr($s, 0, $max) : substr($s, 0, $max);
 }
 
+/**
+ * Призначення платежу. Починається завжди однаково — «Сплата за консультацію»,
+ * без згадки англійської чи навчання: рішення власника 26.12.2026. Те, що
+ * дописала людина (ім'я дитини й місяць), лишається після коми: іншої ознаки,
+ * за якою школа впізнає платіж, тут немає — ні бази, ні листа.
+ */
+function purpose(string $typed, bool $is_ru): string
+{
+    $base  = $is_ru ? 'Оплата за консультацию' : 'Сплата за консультацію';
+    $typed = clean($typed, 120);
+    if (preg_match('/консультац/iu', $typed) === 1) {
+        return $typed;
+    }
+    // «Оплата навчання, Марія» → «Марія»: старий зразок міг лишитись у звичці.
+    $rest = preg_replace(
+        '/^(?:оплата|сплата)(?:\s+за)?(?:\s+(?:навчання|обучени[ея]|занят\p{L}*|урок\p{L}*|курс\p{L}*))?(?![\p{L}])[\s,.:;—–-]*/iu',
+        '', $typed) ?? $typed;
+    return $rest === '' ? $base : $base . ', ' . $rest;
+}
+
 /** POST з тілом і заголовками. Редиректи не слідуємо: шлюзи їх не шлють. */
 function post_json(string $url, string $body, array $headers): array
 {
@@ -259,10 +279,9 @@ if ($amount < AMOUNT_MIN || $amount > AMOUNT_MAX) {
     respond(400, ['error' => 'Введіть суму від 1 до 100 000 грн']);
 }
 
-$description = clean((string) ($input['description'] ?? ''), 120);
-if ($description === '') {
-    $description = 'Оплата навчання FluentFox';
-}
+// Мова сторінки, з якої платять: російська версія відкривається за ?lang=ru.
+$is_ru = preg_match('/[?&]lang=ru\b/', (string) ($_SERVER['HTTP_REFERER'] ?? '')) === 1;
+$description = purpose((string) ($input['description'] ?? ''), $is_ru);
 
 $ip = (string) ($_SERVER['REMOTE_ADDR'] ?? '0.0.0.0');
 if (rate_limited($ip)) {
