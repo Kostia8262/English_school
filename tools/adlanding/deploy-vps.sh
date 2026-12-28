@@ -12,8 +12,8 @@
 #   1. збирає лендінг (python3 tools/adlanding/build.py) і зупиняється, якщо
 #      після збірки lp/probnyi-urok/index.html відрізняється від закоміченого —
 #      викочувати треба те, що лежить у git;
-#   2. бере index.html лендінга + offer/privacy/terms.html і ВСІ локальні
-#      файли, на які вони посилаються (src/href="/..."), без ?v=;
+#   2. бере index.html лендінга + юридичні сторінки (LEGAL нижче) і ВСІ
+#      локальні файли, на які вони посилаються (src/href="/..."), без ?v=;
 #   3. rsync у public/ (без --delete: .well-known для certbot живе там же),
 #      server.js поруч, `node --check`, перезапуск pm2 ff-landing;
 #   4. перевіряє, що GET /api/lead.php відповідає canary:true.
@@ -49,8 +49,12 @@ trap 'rm -rf "$STAGE"' EXIT
 mkdir -p "$STAGE/public"
 put() { git cat-file blob "HEAD:$1" > "$STAGE/$2"; }   # файл із git → у стейдж
 put lp/probnyi-urok/index.html public/index.html
-PAGES="lp/probnyi-urok/index.html offer.html privacy.html terms.html cookies.html"
-for p in offer.html privacy.html terms.html cookies.html; do put "$p" "public/$p"; done
+# Юридичні сторінки посилаються одна на одну відносно (href="returns.html"),
+# тож тут мають бути всі п'ять: до 29.12.2026 returns.html у списку не було, і
+# «Правила повернення коштів» з оферти й умов на лендінгу давали Not found.
+LEGAL="offer.html privacy.html terms.html cookies.html returns.html"
+PAGES="lp/probnyi-urok/index.html $LEGAL"
+for p in $LEGAL; do put "$p" "public/$p"; done
 
 # Локальні посилання сторінок: /css/…, /js/…, /icons/…, /fonts/…, /logo.svg.
 # Шрифти тягне ще й css (url(/fonts/…)), тож дивимось і в css-файли.
