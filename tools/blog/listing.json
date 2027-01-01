@@ -1,5 +1,23 @@
 [
  {
+  "slug": "chy-pochynaty-anhliysku-na-zymovykh-kanikulakh",
+  "emoji": "❄️",
+  "accent": "fox",
+  "catKey": "format",
+  "date": "1 січня 2027",
+  "dateRu": "1 января 2027",
+  "readTime": "7 хв читання",
+  "readTimeRu": "7 мин чтения",
+  "category": "Формат занять",
+  "categoryRu": "Формат занятий",
+  "title": "Чи починати англійську на зимових канікулах",
+  "titleRu": "Начинать ли английский на зимних каникулах",
+  "excerpt": "Зимові канікули і англійська: чи зупиняти заняття, скільки практики достатньо і коли краще почати.",
+  "excerptRu": "Зимние каникулы и английский: останавливать ли занятия, сколько практики достаточно и когда начать.",
+  "published": "2027-01-01",
+  "modified": "2027-01-01"
+ },
+ {
   "slug": "rozmovna-praktyka-anhliyskoyi-dlya-ditey-onlayn",
   "emoji": "🗣️",
   "accent": "fox",
