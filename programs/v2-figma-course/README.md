@@ -46,6 +46,8 @@ https://www.figma.com/design/vDmmqjNVOylOW6mekDdxW2
 Figma, сторінка `530:2`: 20 кольорових аркушів + 9 аркушів педагога. Запис до заняття 63 —
 `audio/12-14-urok-63-from-bottle-to-t-shirt.mp3` (92 с), скрипт — аркуш ②в.
 
-`tools/worksheet-bg/` — фони під готову верстку: `zones.py` (id фону, верх панелі, ширина плашки) →
+`tools/worksheet-bg/` — кольорові аркуші: `ffkit.js` (збірка аркушів у Figma з опису) і фони під готову верстку:
+`zones.json` у робочій теці (id фону, верх панелі, ширина плашки; взірець — `zones-passive-12-14.json`) →
 `maps.py` (карта зон для Magnific) → `get.py` (завантажити й накласти панель) → `clean.py` (звести краї, JPG для Figma).
-Перед запуском у робочій папці створити `maps/`, `gen/`, `out/`.
+Запускати з тимчасової теки: `python <шлях>/maps.py`; `maps/`, `gen/`, `out/` створяться самі. Порядок —
+скіл `english-school-figma-lesson`, гілка Г.
